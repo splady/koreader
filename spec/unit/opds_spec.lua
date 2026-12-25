@@ -581,6 +581,18 @@ describe("OPDS module", function()
                 assert.are.same("Robert Louis Stevenson", item_table[2].author)
                 assert.are.same("Robert Louis Stevenson, Lloyd Osbourne - The Wrong Box", (OPDSBrowser:getFileName(item_table[1])))
             end)
+            it("should read the page count of an OPDS 2.0 publication", function()
+                local function pages(value)
+                    local item = OPDSBrowser:getItemFromPublication({
+                        metadata = { title = "A", author = "B", numberOfPages = value },
+                    }, "https://example.com/opds/")
+                    return item.pages
+                end
+                assert.are.same(481, pages(481))
+                assert.is_nil(pages(nil))
+                assert.is_nil(pages(0))
+                assert.is_nil(pages("unknown"))
+            end)
             it("should use the main URL for faceted links as long as faceted links aren't properly supported #internet", function()
                 local catalog = OPDSParser:parse(facet_sample)
                 local item_table = OPDSBrowser:genItemTableFromCatalog(catalog, "http://flibusta.is/opds")

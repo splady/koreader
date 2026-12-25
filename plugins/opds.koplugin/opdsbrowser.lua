@@ -806,9 +806,10 @@ function OPDSBrowser:genItemTableFromCatalog2(catalog, item_url)
 end
 
 function OPDSBrowser:getItemFromPublication(entry, item_url)
-    local title, author, content
+    local title, author, content, pages
     if type(entry.metadata) == "table" then
         content = entry.metadata.description
+        pages = tonumber(entry.metadata.numberOfPages)
         title = entry.metadata.title or _("Unknown")
         author = entry.metadata.author
         if type(author) == "table" then
@@ -891,6 +892,7 @@ function OPDSBrowser:getItemFromPublication(entry, item_url)
         title = title,
         author = author,
         content = content,
+        pages = pages and pages > 0 and pages or nil,
         thumbnail = thumbnail,
         image = image,
         acquisitions = acquisitions,
@@ -1424,12 +1426,17 @@ function OPDSBrowser:showDownloadDialog(item, item_path_func,
     local dl_folder, dl_filename = item_path_func()
     local info = item.info or item.content
     info = type(info) == "string" and util.htmlToPlainTextIfHtml(info) or ""
+    local pages = item.pages and table.concat({
+        TextBoxWidget.PTF_BOLD_START, _("Pages"), TextBoxWidget.PTF_BOLD_END, "\n",
+        string.format("%d", item.pages), "\n", "\n",
+    }) or ""
     local text = table.concat({
         TextBoxWidget.PTF_HEADER,
         TextBoxWidget.PTF_BOLD_START, _("Download folder"), TextBoxWidget.PTF_BOLD_END, "\n",
         BD.dirpath(dl_folder), "\n", "\n",
         TextBoxWidget.PTF_BOLD_START, _("Download filename"), TextBoxWidget.PTF_BOLD_END, "\n",
         dl_filename, "\n", "\n",
+        pages,
         TextBoxWidget.PTF_BOLD_START, _("Book description"), TextBoxWidget.PTF_BOLD_END, "\n",
         info,
     })
